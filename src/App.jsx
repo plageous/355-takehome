@@ -1,7 +1,8 @@
-import { applications } from './applications';
+// import { applications } from './applications';
 import { getByMostRecent } from './statuses';
 import ApplicationList from './components/ApplicationList';
 import ApplicationTracker from "./components/ApplicationTracker"
+import { useState, useEffect } from 'react';
 
 /**
  * The starting point. Right now it dumps the raw data on the page so you can
@@ -14,6 +15,10 @@ import ApplicationTracker from "./components/ApplicationTracker"
  */
 export default function App() {
 	const sortedApps = [...applications].sort(getByMostRecent);
+
+	useEffect(() => {
+		
+	}, []);
 
 	return (
 		<>
