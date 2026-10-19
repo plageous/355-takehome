@@ -14,10 +14,17 @@ import { useState, useEffect } from 'react';
  * empty.
  */
 export default function App() {
-	const sortedApps = [...applications].sort(getByMostRecent);
+	// const sortedApps = [...applications].sort(getByMostRecent);
 
 	useEffect(() => {
-		
+		// almost forgot how to do this
+		fetch('/applications.json')
+			.then((response) => {
+				if (!response.ok) {
+					throw new Error(`Applications could not be fetched! (${response.status})`);
+				}
+				return response.json;
+			})
 	}, []);
 
 	return (
