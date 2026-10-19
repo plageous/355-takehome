@@ -14,6 +14,8 @@ import { useState, useEffect } from 'react';
  */
 export default function App() {
 	const [applications, setApplications] = useState([]);
+	const [loading, setLoading] = useState(true);
+	const [error, setError] = useState(null);
 
 	useEffect(() => {
 		// almost forgot how to do this
@@ -26,6 +28,11 @@ export default function App() {
 			})
 			.then((data) => {
 				setApplications(data);
+				setLoading(false);
+			})
+			.catch((err) => {
+				setError(err.message);
+				setLoading(false);
 			})
 	}, []);
 
