@@ -25,7 +25,7 @@ export default function App() {
 				if (!response.ok) {
 					throw new Error(`Applications could not be fetched! (${response.status})`);
 				}
-				return response.json;
+				return response.json();
 			})
 			.then((data) => {
 				setApplications(data);
@@ -56,7 +56,7 @@ export default function App() {
 				{!loading && !error && (
 					<>
 						<ApplicationTracker applications={applications} />
-						<ApplicationList applications={sortedApps}/>
+						<ApplicationList applications={applications}/>
 					</>
 				)}
 
