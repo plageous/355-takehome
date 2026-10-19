@@ -16,10 +16,11 @@ export default function App() {
 	const [applications, setApplications] = useState([]);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState(null);
-
+	
 	useEffect(() => {
+		const controller = new AbortController();
 		// almost forgot how to do this
-		fetch('../public/applications.json')
+		fetch('../public/applications.json', { signal: controller.signal })
 			.then((response) => {
 				if (!response.ok) {
 					throw new Error(`Applications could not be fetched! (${response.status})`);
@@ -31,9 +32,12 @@ export default function App() {
 				setLoading(false);
 			})
 			.catch((err) => {
+				if (err.name === 'AbortError') return;
 				setError(err.message);
 				setLoading(false);
 			})
+
+		return () => controller.abort();
 	}, []);
 
 	return (
