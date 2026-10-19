@@ -1,6 +1,6 @@
 import { STATUSES, STATUS_LABELS } from "../statuses";
 
-export default function SearchBar({ query, onQueryChange, status, onQueryChange }) {
+export default function SearchBar({ query, onQueryChange, status, onStatusChange }) {
     return (
         <div className="filters">
             {/* "All" button */}
@@ -11,8 +11,18 @@ export default function SearchBar({ query, onQueryChange, status, onQueryChange 
             >
                 All
             </button>
-            {/* other buttons (use mapping) */}
 
+            {/* other buttons (use mapping) */}
+            {STATUSES.map((val) => (
+                <button
+                    key={val}
+                    type="button"
+                    className={`chip ${status === val ? 'active' : ''}`}
+                    onClick={() => onStatusChange(val)}
+                >
+                    {STATUS_LABELS[val]}
+                </button>
+            ))}
 
             <input
                 type="search"
