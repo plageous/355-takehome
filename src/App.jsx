@@ -45,8 +45,17 @@ export default function App() {
 			</header>
 
 			<main className="container">
-				<ApplicationTracker applications={applications} />
-				<ApplicationList applications={sortedApps}/>
+				{loading && <p className="loading">Applications are loading...</p>}
+				{error && <p className="error">Oops! There's been an error: {error}</p>}
+
+				{/* if there's no loading or errors, continue below */}
+				{!loading && !error && (
+					<>
+						<ApplicationTracker applications={applications} />
+						<ApplicationList applications={sortedApps}/>
+					</>
+				)}
+
 			</main>
 		</>
 	);
