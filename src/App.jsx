@@ -79,7 +79,10 @@ export default function App() {
 							onQueryChange={setQuery}
 						/>
 
-						<ApplicationList applications={applications}/>
+						<ApplicationList
+							applications={filtered}
+							empty="No applications match your search parameters!"
+						/>
 					</>
 				)}
 
