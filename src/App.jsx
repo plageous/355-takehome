@@ -1,4 +1,3 @@
-// import { applications } from './applications';
 import { getByMostRecent } from './statuses';
 import ApplicationList from './components/ApplicationList';
 import ApplicationTracker from "./components/ApplicationTracker"
@@ -14,16 +13,19 @@ import { useState, useEffect } from 'react';
  * empty.
  */
 export default function App() {
-	// const sortedApps = [...applications].sort(getByMostRecent);
+	const [applications, setApplications] = useState([]);
 
 	useEffect(() => {
 		// almost forgot how to do this
-		fetch('/applications.json')
+		fetch('../public/applications.json')
 			.then((response) => {
 				if (!response.ok) {
 					throw new Error(`Applications could not be fetched! (${response.status})`);
 				}
 				return response.json;
+			})
+			.then((data) => {
+				setApplications(data);
 			})
 	}, []);
 
