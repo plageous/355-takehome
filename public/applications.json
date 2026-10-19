@@ -1,11 +1,4 @@
-/**
- * The applications the tracker starts with.
- *
- * A plain module for now — stage 2 replaces this import with a fetch, and
- * nothing else about the components has to change, because they only ever
- * receive an array of applications as a prop.
- */
-export const applications = [
+[
 	{
 		id: 'app-001',
 		company: 'Northwind Logistics',
@@ -126,4 +119,4 @@ export const applications = [
 		url: 'https://example.com/jobs/fedway-frontend',
 		notes: 'Position was filled internally.'
 	}
-];
+]
