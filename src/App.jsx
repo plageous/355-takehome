@@ -2,6 +2,7 @@ import { getByMostRecent } from './statuses';
 import ApplicationList from './components/ApplicationList';
 import ApplicationTracker from "./components/ApplicationTracker"
 import { useState, useEffect } from 'react';
+import SearchBar from './components/SearchBar';
 
 /**
  * The starting point. Right now it dumps the raw data on the page so you can
@@ -16,6 +17,9 @@ export default function App() {
 	const [applications, setApplications] = useState([]);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState(null);
+
+	const [status, setStatus] = useState('all');
+	const [query, setQuery] = useState('');
 	
 	useEffect(() => {
 		const controller = new AbortController();
@@ -56,6 +60,14 @@ export default function App() {
 				{!loading && !error && (
 					<>
 						<ApplicationTracker applications={applications} />
+
+						<SearchBar
+							status={status}
+							query={query}
+							onStatusChange={setStatus}
+							onQueryChange={setQuery}
+						/>
+
 						<ApplicationList applications={applications}/>
 					</>
 				)}
