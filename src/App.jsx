@@ -44,6 +44,17 @@ export default function App() {
 		return () => controller.abort();
 	}, []);
 
+	// empty application handling
+	const cleanQuery = query.trim().toLowerCase();
+
+	const filtered = applications.filter(
+		(application) => status === 'all' || application.status === status).filter(
+			(application) => !cleanQuery ||
+			application.company.toLowerCase().includes(cleanQuery) ||
+			application.role.toLowerCase().includes(cleanQuery)
+		).sort(getByMostRecent);
+
+
 	return (
 		<>
 			<header className="site-header">
