@@ -8,7 +8,7 @@ export default function useApplications() {
     useEffect(() => {
         const controller = new AbortController();
         // almost forgot how to do this
-        fetch('../public/applications.json', { signal: controller.signal })
+        fetch('../../public/applications.json', { signal: controller.signal })
             .then((response) => {
                 if (!response.ok) {
                     throw new Error(`Applications could not be fetched! (${response.status})`);

@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router-dom';
+import { NavLink, Outlet } from 'react-router-dom';
 
 export default function Layout() {
     const linkClass = ({ isActive }) => (isActive ? 'active' : '');
@@ -15,6 +15,9 @@ export default function Layout() {
                     </nav>
                 </div>
             </header>
+            <main className="container">
+                <Outlet />
+            </main>
         </>
     );
 }
