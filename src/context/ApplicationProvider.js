@@ -1,4 +1,3 @@
-import { useEffect, useReducer } from 'react';
 import applicationReducer, { initialState } from './applicationReducer';
 import { ApplicationStateContext, ApplicationDispatchContext } from './ApplicationContext';
  
