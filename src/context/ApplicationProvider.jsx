@@ -1,11 +1,20 @@
+import { useEffect, useReducer, useState } from 'react';
 import applicationReducer, { initialState } from './applicationReducer';
 import { ApplicationStateContext, ApplicationDispatchContext } from './ApplicationContext';
+import { loadApplications, saveApplications } from './applicationStorage';
+ 
+function init(base) {
+    const saved = loadApplications();
+    return saved ? { applications: saved, loading: false, error: null } : base;
+}
  
 export default function ApplicationProvider({ children }) {
-    const [state, dispatch] = useReducer(applicationReducer, initialState);
+    const [state, dispatch] = useReducer(applicationReducer, initialState, init);
  
-    // Fetch once, here, instead of once per page.
+    const [needsFetch] = useState(state.loading);
+ 
     useEffect(() => {
+        if (!needsFetch) return;
         const controller = new AbortController();
  
         fetch(`${import.meta.env.BASE_URL}applications.json`, { signal: controller.signal })
@@ -22,7 +31,12 @@ export default function ApplicationProvider({ children }) {
             });
  
         return () => controller.abort();
-    }, []);
+    }, [needsFetch]);
+ 
+    useEffect(() => {
+        if (state.loading || state.error) return;
+        saveApplications(state.applications);
+    }, [state.applications, state.loading, state.error]);
  
     return (
         <ApplicationStateContext.Provider value={state}>

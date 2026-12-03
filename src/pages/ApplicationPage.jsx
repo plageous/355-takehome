@@ -1,11 +1,12 @@
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import StatusBadge from "../components/StatusBadge";
 import useApplications from "../hooks/useApplications";
 import { formatDate } from "../statuses";
  
 export default function ApplicationPage() {
     const { id } = useParams();
-    const { applications, loading, error } = useApplications();
+    const { applications, loading, error, dispatch } = useApplications();
+    const navigate = useNavigate();
  
     if (loading) return <p className="loading">Applications are loading, one moment...</p>
     if (error) return <p className="error">Whoops! There's been an error: {error}</p>;
@@ -24,6 +25,15 @@ export default function ApplicationPage() {
         );
     }
  
+    function handleDelete() {
+        const ok = window.confirm(
+            `Delete your application for ${application.role} at ${application.company}? This can't be undone.`
+        );
+        if (!ok) return;
+        dispatch({ type: 'deleted', payload: id });
+        navigate('/');
+    }
+ 
     return (
         <>
             <div className="page-head">
@@ -34,6 +44,9 @@ export default function ApplicationPage() {
                 <Link className="btn" to={`/applications/${id}/edit`}>
                     Edit
                 </Link>
+                <button type="button" className="btn btn-danger" onClick={handleDelete}>
+                    Delete
+                </button>
             </div>
  
             <article className="panel">
