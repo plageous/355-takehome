@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { STATUSES, STATUS_LABELS } from '../statuses';
-
+ 
 function today() {
     const d = new Date();
     const pad = (n) => String(n).padStart(2, '0');
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
-
+ 
 export const blankApplication = () => ({
     company: '',
     role: '',
@@ -17,23 +17,29 @@ export const blankApplication = () => ({
     url: '',
     notes: ''
 });
-
+ 
 function validate(values) {
     const errors = {};
+ 
     if (!values.company.trim()) errors.company = 'Company is required.';
     if (!values.role.trim()) errors.role = 'Role is required.';
+ 
     if (!values.appliedOn) errors.appliedOn = 'Applied date is required.';
-    if (values.url.trim()) {
+    else if (values.appliedOn > today()) errors.appliedOn = 'Applied date cannot be in the future.';
+ 
+    const url = values.url.trim();
+    if (url) {
         try {
-            const { protocol } = new URL(values.url.trim());
+            const { protocol } = new URL(url);
             if (protocol !== 'http:' && protocol !== 'https:') throw new Error();
         } catch {
             errors.url = 'Enter a full link starting with http:// or https://';
         }
     }
+ 
     return errors;
 }
-
+ 
 export default function ApplicationForm({
     initialValues = blankApplication(),
     onSubmit,
@@ -49,20 +55,30 @@ export default function ApplicationForm({
         url: initialValues.url ?? '',
         notes: initialValues.notes ?? ''
     });
-    const [errors, setErrors] = useState({});
-
+ 
+    const errors = validate(values);
+    const isValid = Object.keys(errors).length === 0;
+ 
+    const [touched, setTouched] = useState({});
+    const [submitAttempted, setSubmitAttempted] = useState(false);
+ 
+    const showError = (name) => (submitAttempted || touched[name]) && errors[name];
+ 
     function handleChange(e) {
         const { name, value } = e.target;
         setValues((prev) => ({ ...prev, [name]: value }));
-        if (errors[name]) setErrors((prev) => ({ ...prev, [name]: undefined }));
     }
-
+ 
+    function handleBlur(e) {
+        const { name } = e.target;
+        setTouched((prev) => ({ ...prev, [name]: true }));
+    }
+ 
     function handleSubmit(e) {
         e.preventDefault();
-        const found = validate(values);
-        setErrors(found);
-        if (Object.keys(found).length > 0) return;
-
+        setSubmitAttempted(true);
+        if (!isValid) return; // invalid form never gets submitted
+ 
         onSubmit({
             company: values.company.trim(),
             role: values.role.trim(),
@@ -73,24 +89,41 @@ export default function ApplicationForm({
             notes: values.notes.trim()
         });
     }
-
-    const fieldClass = (name) => `field${errors[name] ? ' invalid' : ''}`;
-
+ 
+    const inputProps = (name) => ({
+        id: name,
+        name,
+        value: values[name],
+        onChange: handleChange,
+        onBlur: handleBlur,
+        'aria-invalid': showError(name) ? true : undefined,
+        'aria-describedby': showError(name) ? `${name}-error` : undefined
+    });
+ 
+    const fieldClass = (name) => `field${showError(name) ? ' invalid' : ''}`;
+ 
+    const errorMessage = (name) =>
+        showError(name) && (
+            <div className="message" id={`${name}-error`}>
+                {errors[name]}
+            </div>
+        );
+ 
     return (
         <form className="panel" onSubmit={handleSubmit} noValidate>
             <div className="form-row">
                 <div className={fieldClass('company')}>
                     <label htmlFor="company">Company</label>
-                    <input id="company" name="company" value={values.company} onChange={handleChange} />
-                    {errors.company && <div className="message">{errors.company}</div>}
+                    <input {...inputProps('company')} />
+                    {errorMessage('company')}
                 </div>
                 <div className={fieldClass('role')}>
                     <label htmlFor="role">Role</label>
-                    <input id="role" name="role" value={values.role} onChange={handleChange} />
-                    {errors.role && <div className="message">{errors.role}</div>}
+                    <input {...inputProps('role')} />
+                    {errorMessage('role')}
                 </div>
             </div>
-
+ 
             <div className="form-row">
                 <div className="field">
                     <label htmlFor="status">Status</label>
@@ -104,17 +137,11 @@ export default function ApplicationForm({
                 </div>
                 <div className={fieldClass('appliedOn')}>
                     <label htmlFor="appliedOn">Applied on</label>
-                    <input
-                        id="appliedOn"
-                        name="appliedOn"
-                        type="date"
-                        value={values.appliedOn}
-                        onChange={handleChange}
-                    />
-                    {errors.appliedOn && <div className="message">{errors.appliedOn}</div>}
+                    <input {...inputProps('appliedOn')} type="date" max={today()} />
+                    {errorMessage('appliedOn')}
                 </div>
             </div>
-
+ 
             <div className="form-row">
                 <div className="field">
                     <label htmlFor="source">Source</label>
@@ -128,23 +155,16 @@ export default function ApplicationForm({
                 </div>
                 <div className={fieldClass('url')}>
                     <label htmlFor="url">Posting URL</label>
-                    <input
-                        id="url"
-                        name="url"
-                        type="url"
-                        value={values.url}
-                        onChange={handleChange}
-                        placeholder="https://..."
-                    />
-                    {errors.url && <div className="message">{errors.url}</div>}
+                    <input {...inputProps('url')} type="url" placeholder="https://..." />
+                    {errorMessage('url')}
                 </div>
             </div>
-
+ 
             <div className="field">
                 <label htmlFor="notes">Notes</label>
                 <textarea id="notes" name="notes" rows={4} value={values.notes} onChange={handleChange} />
             </div>
-
+ 
             <div className="actions">
                 <button type="submit" className="btn btn-primary">
                     {submitLabel}
